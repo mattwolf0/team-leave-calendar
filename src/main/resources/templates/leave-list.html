@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Leave Requests')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('leaves')}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="h2 mb-2">Leave Requests</h1>
+            <p class="text-body-secondary mb-0">Create requests and update their approval status.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/leaves/new}">New Leave Request</a>
+    </div>
+
+    <div class="alert alert-success" role="alert" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+
+    <form class="row g-2 align-items-end border rounded p-3 mb-3" method="get" th:action="@{/leaves}">
+        <div class="col-md-4">
+            <label class="form-label" for="teamMemberId">Team member</label>
+            <select class="form-select" id="teamMemberId" name="teamMemberId">
+                <option value="">All members</option>
+                <option th:each="member : ${teamMembers}"
+                        th:value="${member.id}"
+                        th:selected="${selectedTeamMemberId == member.id}"
+                        th:text="${member.name}">Team member</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">All statuses</option>
+                <option th:each="status : ${statuses}"
+                        th:value="${status}"
+                        th:selected="${selectedStatus == status}"
+                        th:text="${status}">PENDING</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Filter</button>
+            <a class="btn btn-outline-secondary" th:href="@{/leaves}">Clear</a>
+        </div>
+    </form>
+
+    <div class="card border-secondary text-center" th:if="${#lists.isEmpty(leaveRequests)}">
+        <div class="card-body py-5">
+            <h2 class="h5">No leave requests found</h2>
+            <p class="text-body-secondary mb-3">Create a request or change the filters.</p>
+            <a class="btn btn-primary" th:href="@{/leaves/new}">Create Request</a>
+        </div>
+    </div>
+
+    <div class="table-responsive border rounded" th:unless="${#lists.isEmpty(leaveRequests)}">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Team member</th>
+                <th>Start date</th>
+                <th>End date</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="leave : ${leaveRequests}">
+                <td class="fw-semibold" th:text="${leave.teamMember.name}">Team member</td>
+                <td th:text="${leave.startDate}">2026-01-05</td>
+                <td th:text="${leave.endDate}">2026-01-07</td>
+                <td th:text="${leave.reason}">Vacation</td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${leave.status.name() == 'APPROVED'} ? ' text-bg-success' : (${leave.status.name() == 'REJECTED'} ? ' text-bg-danger' : ' text-bg-warning')"
+                          th:text="${leave.status}">PENDING</span>
+                </td>
+                <td>
+                    <form class="d-inline" th:action="@{/leaves/{id}/status(id=${leave.id})}" method="post"
+                          th:each="status : ${statuses}">
+                        <input type="hidden" name="status" th:value="${status}">
+                        <button class="btn btn-sm btn-outline-secondary me-1 mb-1" type="submit"
+                                th:disabled="${leave.status == status}"
+                                th:text="${status.name() == 'PENDING'} ? 'Set Pending' : (${status.name() == 'APPROVED'} ? 'Approve' : 'Reject')">
+                            Approve
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

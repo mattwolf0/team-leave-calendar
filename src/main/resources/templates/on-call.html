@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('On-Call Schedule')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('on-call')}"></nav>
+
+<main class="container py-4">
+    <div class="mb-4">
+        <h1 class="h2 mb-2">On-Call Schedule</h1>
+        <p class="text-body-secondary mb-0">Weekly Monday-Sunday rotation for the next 8 weeks.</p>
+    </div>
+
+    <div class="table-responsive border rounded">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+            <tr>
+                <th>Week start</th>
+                <th>Week end</th>
+                <th>On-call member</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="week : ${weeks}" th:classappend="${week.conflict()} ? ' table-danger'">
+                <td th:text="${week.weekStart()}">2026-01-05</td>
+                <td th:text="${week.weekEnd()}">2026-01-11</td>
+                <td class="fw-semibold" th:text="${week.onCallMember().name}">Team member</td>
+                <td>
+                    <div th:if="${week.conflict()}">
+                        <span class="fw-semibold text-danger-emphasis d-block">Conflict: on-call person has approved leave</span>
+                        <span class="small text-body-secondary d-block"
+                              th:each="leave : ${week.conflictingApprovedLeaveRequests()}"
+                              th:text="|${leave.startDate} to ${leave.endDate} - ${leave.reason}|">
+                            2026-01-05 to 2026-01-07 - Vacation
+                        </span>
+                        <span class="badge text-bg-warning mt-2"
+                              th:if="${week.replacementSuggestion() != null}"
+                              th:text="|Suggested replacement: ${week.replacementSuggestion().name}|">
+                            Suggested replacement: Team member
+                        </span>
+                        <span class="badge text-bg-secondary mt-2"
+                              th:if="${week.replacementSuggestion() == null}">
+                            No available replacement found
+                        </span>
+                    </div>
+                    <span th:unless="${week.conflict()}" class="badge text-bg-success">Available</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
